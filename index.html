@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NST採用エントリー</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      max-width: 480px;
+      margin: 30px auto;
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px #00000010;
+    }
+    h1 {
+      font-size: 24px;
+      color: #06c755;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #06c755;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>NST採用エントリー</h1>
+    <p>株式会社NST 採用本部</p>
+    <p>LINE連携動作確認ページ</p>
+    <p id="status">接続確認中...</p>
+    <p id="profile"></p>
+    <button id="login" hidden>LINEでログイン</button>
+  </div>
+
+  <script>
+    async function main() {
+      const status = document.getElementById("status");
+      try {
+        await liff.init({
+          liffId: "2013424783-v3XMvBoJ"
+        });
+
+        if (!liff.isLoggedIn()) {
+          status.textContent = "LINEログインが必要です。";
+          const button = document.getElementById("login");
+          button.hidden = false;
+          button.onclick = () => liff.login();
+          return;
+        }
+
+        const profile = await liff.getProfile();
+        status.textContent = "LINE連携成功！";
+        document.getElementById("profile").textContent =
+          profile.displayName + " さん、こんにちは。";
+
+      } catch (error) {
+        status.textContent = "接続エラー：" + error.message;
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>
