@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>NST採用エントリー | 予約テスト v4</title>
+<title>NST採用エントリー | 予約テスト v6</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--blue:#1e51a2;--orange:#f39801;--ink:#172d43;--muted:#64748b;--green:#087c40;--line:#dde5ee;--bg:#f3f6fa}
@@ -40,8 +40,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 </head>
 <body>
 <main>
-<header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>新卒採用</p></div></header>
-<div class="notice" id="testNotice"><strong>予約テスト v4</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
+<header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>NST Recruiting</p></div></header>
+<div class="notice" id="testNotice"><strong>予約テスト v6</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
 <section class="card" aria-labelledby="connectionTitle">
 <h1 id="connectionTitle">採用エントリー</h1>
 <p id="status" class="status" role="status" aria-live="polite">LINEとの接続を確認しています…</p>
@@ -50,7 +50,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <button id="retry" type="button" class="secondary" hidden>再読み込み</button>
 <div id="friendBox" class="friend" hidden>
 <p id="friendStatus" class="small" role="status" aria-live="polite">友だち登録状況を確認しています…</p>
-<a id="addFriend" class="btn" href="https://line.me/R/ti/p/%40726iicay" target="_blank" rel="noopener noreferrer" hidden>公式LINEを友だち追加</a>
+<a id="addFriend" class="btn" href="https://line.me/R/ti/p/%40854wwdjw" target="_blank" rel="noopener noreferrer" hidden>NST Recruitingを友だち追加</a>
 <button id="checkFriend" class="secondary" type="button">登録状況を再確認</button>
 </div>
 </section>
@@ -85,7 +85,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <button type="button" class="secondary" id="back">入力内容を修正する</button>
 </section>
 
-<footer>株式会社NST 採用本部 ｜ 開発テスト v4</footer>
+<footer>株式会社NST 採用本部 ｜ 開発テスト v6</footer>
 </main>
 <script>
 'use strict';
@@ -106,8 +106,8 @@ async function checkFriend(){
   el.className='small';el.textContent='友だち登録状況を確認しています…';
   try{
     const result=await liff.getFriendship();
-    if(result.friendFlag){el.textContent='✓ NST採用本部の友だち登録済み';el.className='small good';}
-    else{el.textContent='公式LINEが未登録、またはブロック中です。追加・解除後に再確認してください。';el.className='small warn';$('addFriend').hidden=false;}
+    if(result.friendFlag){el.textContent='✓ NST Recruitingの友だち登録済み';el.className='small good';}
+    else{el.textContent='NST Recruitingが未登録、またはブロック中です。追加・解除後に再確認してください。';el.className='small warn';$('addFriend').hidden=false;}
   }catch(e){el.textContent='友だち登録状況を取得できませんでした。再確認してください。';el.className='small warn';}
   finally{$('checkFriend').disabled=false;}
 }
