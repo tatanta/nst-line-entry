@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>NST採用エントリー | 保存テスト v2</title>
+<title>NST採用エントリー | 予約テスト v4</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--blue:#1e51a2;--orange:#f39801;--ink:#172d43;--muted:#64748b;--green:#087c40;--line:#dde5ee;--bg:#f3f6fa}
@@ -41,7 +41,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <body>
 <main>
 <header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>新卒採用</p></div></header>
-<div class="notice" id="testNotice"><strong>保存テスト v2</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
+<div class="notice" id="testNotice"><strong>予約テスト v4</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
 <section class="card" aria-labelledby="connectionTitle">
 <h1 id="connectionTitle">採用エントリー</h1>
 <p id="status" class="status" role="status" aria-live="polite">LINEとの接続を確認しています…</p>
@@ -74,12 +74,18 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <h2>入力内容の確認</h2>
 <p class="small">登録ボタンを押すと、以下の架空情報とLINE認証情報をGASへ送信します。</p>
 <dl id="summary"></dl>
-<button type="button" id="finish">スプレッドシートにテスト登録する</button>
+<hr style="border:0;border-top:1px solid #dde5ee;margin:24px 0">
+<h2>会社説明会の日程選択</h2>
+<p class="small">テスト日程です。予約しない場合もエントリーできます。</p>
+<p id="scheduleStatus" class="small" role="status" aria-live="polite">日程を読み込んでいます…</p>
+<label class="field">希望日程<select id="dateId" disabled><option value="">選択してください</option></select></label>
+<button type="button" id="reloadSchedules" class="secondary" hidden>日程を再読み込み</button>
+<button type="button" id="finish" disabled>テスト登録・予約する</button>
 <p id="sendStatus" class="small" role="status" aria-live="polite" hidden></p>
 <button type="button" class="secondary" id="back">入力内容を修正する</button>
 </section>
 
-<footer>株式会社NST 採用本部 ｜ 開発テスト v2</footer>
+<footer>株式会社NST 採用本部 ｜ 開発テスト v4</footer>
 </main>
 <script>
 'use strict';
@@ -87,6 +93,8 @@ const LIFF_ID='2013424783-v3XMvBoJ';
 const GAS_ENDPOINT='https://script.google.com/macros/s/AKfycbzZr18ZPwME8oZ1Py09rJw-HBrDQChvCEb7Riq8Krgyo_kjicBQRr9G5_moK3rXGTeN/exec';
 const SAMPLE=Object.freeze({year:'2027年卒',name:'テスト 太郎',kana:'テスト タロウ',school:'サンプル大学',department:'経済学部',email:'test@example.com',phone:'090-0000-0000'});
 let pendingPost=null;
+let scheduleScript=null,scheduleTimer=null;
+const availableIds=new Set();
 const $=id=>document.getElementById(id);
 const form=$('entry');
 const fields={year:'卒業予定年',name:'氏名',kana:'フリガナ',school:'大学・学校名',department:'学部・学科',email:'メールアドレス',phone:'携帯電話番号'};
@@ -145,23 +153,64 @@ form.addEventListener('submit',e=>{
     dt.textContent=label;dd.textContent=String(data.get(key)||'未入力');
     summary.append(dt,dd);
   }
-  $('sendStatus').hidden=true;show('confirm');$('confirm').scrollIntoView({block:'start'});
+  $('sendStatus').hidden=true;show('confirm');$('confirm').scrollIntoView({block:'start'});loadSchedules();
 });
 $('back').addEventListener('click',()=>{show('formCard');$('formCard').scrollIntoView({block:'start'});});
+function setScheduleOptions(items,error){
+  const select=$('dateId');
+  select.replaceChildren();availableIds.clear();
+  const first=document.createElement('option');first.value='';first.textContent='選択してください';select.appendChild(first);
+  const none=document.createElement('option');none.value='NONE';none.textContent='今回は予約しない';select.appendChild(none);
+  for(const item of items){
+    if(!item||typeof item.id!=='string'||!/^TEST[A-Za-z0-9_-]{1,40}$/.test(item.id))continue;
+    const option=document.createElement('option');option.value=item.id;
+    option.textContent=[item.label,item.format,item.place,item.open?'残り '+item.remaining+'席':'受付終了・満席'].filter(Boolean).join(' ・ ');
+    option.disabled=!item.open;
+    if(item.open)availableIds.add(item.id);
+    select.appendChild(option);
+  }
+  select.disabled=false;select.value='';
+  $('finish').disabled=true;$('reloadSchedules').hidden=!error;
+  $('scheduleStatus').textContent=error?'日程を取得できませんでした。再読み込みするか、今回は予約せず登録してください。':availableIds.size?'開催日程を取得しました。希望日程を選択してください。':'受付可能な日程はありません。今回は予約せず登録できます。';
+  $('scheduleStatus').className=error?'small warn':'small good';
+}
+function endLoading(){
+  if(scheduleTimer){clearTimeout(scheduleTimer);scheduleTimer=null;}
+  if(scheduleScript){scheduleScript.remove();scheduleScript=null;}
+}
+function loadSchedules(){
+  endLoading();$('dateId').disabled=true;$('finish').disabled=true;$('reloadSchedules').hidden=true;
+  $('scheduleStatus').textContent='日程を読み込んでいます…';$('scheduleStatus').className='small';
+  scheduleScript=document.createElement('script');
+  scheduleScript.src=GAS_ENDPOINT+'?action=schedules&callback=nstScheduleV4&_='+Date.now();
+  scheduleScript.onerror=()=>{if(!scheduleScript)return;endLoading();setScheduleOptions([],true);};
+  scheduleTimer=setTimeout(()=>{endLoading();setScheduleOptions([],true);},12000);
+  document.head.appendChild(scheduleScript);
+}
+window.nstScheduleV4=function(result){
+  if(!scheduleScript)return;
+  endLoading();
+  setScheduleOptions(result&&result.ok&&Array.isArray(result.items)?result.items:[],!(result&&result.ok&&Array.isArray(result.items)));
+};
+$('dateId').addEventListener('change',()=>{$('finish').disabled=!$('dateId').value;});
+$('reloadSchedules').addEventListener('click',loadSchedules);
 function sendMessage(text,isError=false){
   const el=$('sendStatus');
   el.hidden=false;el.textContent=text;el.className=isError?'small bad':'small';
 }
 function resetSend(){
   if(pendingPost){pendingPost.remove();pendingPost=null;}
-  $('finish').disabled=false;
+  $('finish').disabled=!$('dateId').value;
   $('back').disabled=false;
-  $('finish').textContent='スプレッドシートにテスト登録する';
+  $('finish').textContent='テスト登録・予約する';
 }
 $('finish').addEventListener('click',()=>{
   if(pendingPost)return;
   try{
     const data=new FormData(form);
+    const chosen=$('dateId').value;
+    if(!chosen||(chosen!=='NONE'&&!availableIds.has(chosen))){sendMessage('希望日程または今回は予約しないを選択してください。',true);return;}
+    const dateId=chosen==='NONE'?'':chosen;
     if(!form.elements.testAgreement.checked){
       sendMessage('入力画面に戻って確認欄にチェックしてください。',true);return;
     }
@@ -177,13 +226,13 @@ $('finish').addEventListener('click',()=>{
     const post=document.createElement('form');
     post.method='POST';post.action=GAS_ENDPOINT;post.target='_self';post.hidden=true;
     post.enctype='application/x-www-form-urlencoded';
-    for(const [name,value] of Object.entries({...SAMPLE,idToken})){
+    for(const [name,value] of Object.entries({...SAMPLE,idToken,dateId})){
       const input=document.createElement('input');
       input.type='hidden';input.name=name;input.value=value;post.appendChild(input);
     }
     pendingPost=post;
     $('finish').disabled=true;$('back').disabled=true;
-    $('finish').textContent='テスト登録中…';
+    $('finish').textContent='登録・予約中…';
     sendMessage('GASへ送信します。応答画面が表示されるまでお待ちください。');
     document.body.appendChild(post);
     post.submit();
