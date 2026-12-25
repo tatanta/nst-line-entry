@@ -1,79 +1,160 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NST採用エントリー</title>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <style>
-    body {
-      font-family: sans-serif;
-      background: #f4f6f8;
-      margin: 0;
-      padding: 24px;
-    }
-    .card {
-      max-width: 480px;
-      margin: 30px auto;
-      background: white;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px #00000010;
-    }
-    h1 {
-      font-size: 24px;
-      color: #06c755;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      background: #06c755;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NST採用エントリー | テスト</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--blue:#1e51a2;--orange:#f39801;--ink:#172d43;--muted:#64748b;--green:#087c40;--line:#dde5ee;--bg:#f3f6fa}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-size:15px;line-height:1.6}
+main{max-width:500px;margin:0 auto;padding:18px 16px 40px}
+header{padding:12px 4px 18px;display:flex;align-items:center;gap:12px}
+.brand{background:var(--blue);color:#fff;font-size:21px;font-weight:800;letter-spacing:1px;border-radius:10px;padding:6px 10px;border-bottom:4px solid var(--orange)}
+header p{margin:0;font-size:13px;color:var(--muted)}
+header strong{font-size:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:0 5px 20px #203b6010;margin-bottom:14px}
+h1{font-size:24px;line-height:1.4;margin:0 0 9px}h2{font-size:20px;margin:0 0 12px}
+p{margin:0 0 12px}
+.small{font-size:13px;color:var(--muted)}
+.notice{background:#fff7e8;border:1px solid #f3d6a2;border-radius:9px;color:#765015;padding:11px 12px;font-size:13px;margin:0 0 14px}
+.status{font-weight:700;color:var(--blue)}
+.good{color:var(--green)}.warn{color:#925700}.bad{color:#b42318}
+.friend{background:#f0f8f4;border:1px solid #d4e9dc;padding:12px;border-radius:10px;margin-top:14px}
+label.field{display:block;margin:17px 0 0;font-weight:600}
+.req{font-size:11px;color:#b42318;margin-left:8px;font-weight:600}
+.opt{font-size:11px;color:var(--muted);margin-left:8px}
+input:not([type=checkbox]),select{display:block;width:100%;margin:6px 0 0;border:1px solid #c8d4e0;border-radius:8px;background:white;color:var(--ink);font:inherit;font-size:16px;padding:12px;min-height:48px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #9fc6f5;outline-offset:2px}
+button,.btn{font:inherit;font-weight:700;display:block;width:100%;min-height:48px;border:0;border-radius:9px;padding:12px 16px;text-align:center;text-decoration:none;cursor:pointer;background:#087c40;color:#fff;margin-top:12px}
+.secondary{background:white;color:var(--blue);border:1px solid #b8cbe5}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:21px 0 0}
+.check input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--blue)}
+dl{margin:12px 0}dt{font-size:12px;color:var(--muted);margin-top:11px}dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>NST採用エントリー</h1>
-    <p>株式会社NST 採用本部</p>
-    <p>LINE連携動作確認ページ</p>
-    <p id="status">接続確認中...</p>
-    <p id="profile"></p>
-    <button id="login" hidden>LINEでログイン</button>
-  </div>
-
-  <script>
-    async function main() {
-      const status = document.getElementById("status");
-      try {
-        await liff.init({
-          liffId: "2013424783-v3XMvBoJ"
-        });
-
-        if (!liff.isLoggedIn()) {
-          status.textContent = "LINEログインが必要です。";
-          const button = document.getElementById("login");
-          button.hidden = false;
-          button.onclick = () => liff.login();
-          return;
-        }
-
-        const profile = await liff.getProfile();
-        status.textContent = "LINE連携成功！";
-        document.getElementById("profile").textContent =
-          profile.displayName + " さん、こんにちは。";
-
-      } catch (error) {
-        status.textContent = "接続エラー：" + error.message;
-      }
+<main>
+<header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>新卒採用</p></div></header>
+<div class="notice" id="testNotice"><strong>動作確認専用</strong><br>実在する学生の情報は入力しないでください。入力内容は外部へ送信・保存されません。</div>
+<section class="card" aria-labelledby="connectionTitle">
+<h1 id="connectionTitle">採用エントリー</h1>
+<p id="status" class="status" role="status" aria-live="polite">LINEとの接続を確認しています…</p>
+<p id="greeting" hidden></p>
+<button id="login" type="button" hidden>LINEでログイン</button>
+<button id="retry" type="button" class="secondary" hidden>再読み込み</button>
+<div id="friendBox" class="friend" hidden>
+<p id="friendStatus" class="small" role="status" aria-live="polite">友だち登録状況を確認しています…</p>
+<a id="addFriend" class="btn" href="https://line.me/R/ti/p/%40726iicay" target="_blank" rel="noopener noreferrer" hidden>公式LINEを友だち追加</a>
+<button id="checkFriend" class="secondary" type="button">登録状況を再確認</button>
+</div>
+</section>
+<section class="card" id="formCard" hidden>
+<h2>学生情報の入力</h2>
+<p class="small">まずはテスト情報で操作をお試しください。</p>
+<button type="button" id="sample" class="secondary">サンプル情報を入力</button>
+<form id="entry" autocomplete="off">
+<label class="field">卒業予定年<span class="req">必須</span><select name="year" required><option value="">選択してください</option><option>2027年卒</option><option>2028年卒</option><option>2029年卒</option><option>その他</option></select></label>
+<label class="field">氏名<span class="req">必須</span><input name="name" required maxlength="80" placeholder="例：テスト 太郎"></label>
+<label class="field">フリガナ<span class="req">必須</span><input name="kana" required maxlength="100" placeholder="例：テスト タロウ"></label>
+<label class="field">大学・学校名<span class="req">必須</span><input name="school" required maxlength="120" placeholder="例：サンプル大学"></label>
+<label class="field">学部・学科<span class="opt">任意</span><input name="department" maxlength="120" placeholder="例：経済学部"></label>
+<label class="field">メールアドレス<span class="req">必須</span><input name="email" required type="email" inputmode="email" maxlength="254" placeholder="test@example.com"></label>
+<label class="field">携帯電話番号<span class="req">必須</span><input name="phone" required type="tel" inputmode="tel" pattern="[0-9－ー\- ]{10,14}" maxlength="14" placeholder="例：090-0000-0000"></label>
+<label class="check"><input name="testAgreement" type="checkbox" required><span>テスト用の架空情報であり、実際の応募にはならないことを確認しました。</span></label>
+<button type="submit">入力内容を確認する</button>
+</form>
+</section>
+<section id="confirm" class="card" hidden>
+<h2>入力内容の確認</h2>
+<p class="small">この内容はどこにも送信されません。</p>
+<dl id="summary"></dl>
+<button type="button" id="finish">テストを完了する（保存なし）</button>
+<button type="button" class="secondary" id="back">入力内容を修正する</button>
+</section>
+<section id="complete" class="card" hidden>
+<h2 class="good">入力テスト完了</h2>
+<p>LINEログインから学生情報の入力・確認まで進めました。</p>
+<p class="small">今回はデータ保存・説明会予約・LINEメッセージ送信は行っていません。</p>
+<button type="button" class="secondary" id="again">もう一度試す</button>
+<button type="button" id="close" hidden>LINEに戻る</button>
+</section>
+<footer>株式会社NST 採用本部 ｜ 開発テスト</footer>
+</main>
+<script>
+'use strict';
+const LIFF_ID='2013424783-v3XMvBoJ';
+const $=id=>document.getElementById(id);
+const form=$('entry');
+const fields={year:'卒業予定年',name:'氏名',kana:'フリガナ',school:'大学・学校名',department:'学部・学科',email:'メールアドレス',phone:'携帯電話番号'};
+function show(id){for(const key of ['formCard','confirm','complete']) $(key).hidden=key!==id;}
+async function checkFriend(){
+  $('checkFriend').disabled=true;
+  $('addFriend').hidden=true;
+  const el=$('friendStatus');
+  el.className='small';el.textContent='友だち登録状況を確認しています…';
+  try{
+    const result=await liff.getFriendship();
+    if(result.friendFlag){el.textContent='✓ NST採用本部の友だち登録済み';el.className='small good';}
+    else{el.textContent='公式LINEが未登録、またはブロック中です。追加・解除後に再確認してください。';el.className='small warn';$('addFriend').hidden=false;}
+  }catch(e){el.textContent='友だち登録状況を取得できませんでした。再確認してください。';el.className='small warn';}
+  finally{$('checkFriend').disabled=false;}
+}
+async function main(){
+  try{
+    if(typeof liff==='undefined') throw new Error('SDK unavailable');
+    await liff.init({liffId:LIFF_ID});
+    if(!liff.isLoggedIn()){
+      $('status').textContent='LINEログインが必要です。';
+      $('login').hidden=false;
+      return;
     }
-
-    main();
-  </script>
+    $('status').textContent='✓ LINE連携成功';
+    $('status').classList.add('good');
+    try{
+      const p=await liff.getProfile();
+      $('greeting').textContent=p.displayName+' さん、こんにちは。';
+      $('greeting').hidden=false;
+    }catch(e){$('greeting').textContent='プロフィール名は取得できませんでした。';$('greeting').hidden=false;}
+    $('friendBox').hidden=false;
+    $('close').hidden=!liff.isInClient();
+    show('formCard');
+    await checkFriend();
+  }catch(e){
+    $('status').textContent='LINEとの接続ができませんでした。再読み込みしてください。';
+    $('status').classList.add('bad');
+    $('retry').hidden=false;
+  }
+}
+$('login').addEventListener('click',()=>{try{liff.login();}catch(e){$('status').textContent='ログインを開始できませんでした。';$('retry').hidden=false;}});
+$('retry').addEventListener('click',()=>location.reload());
+$('checkFriend').addEventListener('click',checkFriend);
+$('sample').addEventListener('click',()=>{
+  const sample={year:'2027年卒',name:'テスト 太郎',kana:'テスト タロウ',school:'サンプル大学',department:'経済学部',email:'test@example.com',phone:'090-0000-0000'};
+  for(const [key,value] of Object.entries(sample)) form.elements[key].value=value;
+  form.elements.testAgreement.checked=false;
+});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  const data=new FormData(form);
+  const summary=$('summary');summary.replaceChildren();
+  for(const [key,label] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=String(data.get(key)||'未入力');
+    summary.append(dt,dd);
+  }
+  show('confirm');$('confirm').scrollIntoView({block:'start'});
+});
+$('back').addEventListener('click',()=>{show('formCard');$('formCard').scrollIntoView({block:'start'});});
+$('finish').addEventListener('click',()=>{form.reset();$('summary').replaceChildren();show('complete');$('complete').scrollIntoView({block:'start'});});
+$('again').addEventListener('click',()=>{form.reset();show('formCard');$('formCard').scrollIntoView({block:'start'});});
+$('close').addEventListener('click',()=>{if(liff.isInClient())liff.closeWindow();});
+main();
+</script>
 </body>
 </html>
