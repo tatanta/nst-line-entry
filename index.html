@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>NST採用エントリー | テスト</title>
+<title>NST採用エントリー | 保存テスト v2</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--blue:#1e51a2;--orange:#f39801;--ink:#172d43;--muted:#64748b;--green:#087c40;--line:#dde5ee;--bg:#f3f6fa}
@@ -29,6 +29,7 @@ label.field{display:block;margin:17px 0 0;font-weight:600}
 .opt{font-size:11px;color:var(--muted);margin-left:8px}
 input:not([type=checkbox]),select{display:block;width:100%;margin:6px 0 0;border:1px solid #c8d4e0;border-radius:8px;background:white;color:var(--ink);font:inherit;font-size:16px;padding:12px;min-height:48px}
 input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #9fc6f5;outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
 button,.btn{font:inherit;font-weight:700;display:block;width:100%;min-height:48px;border:0;border-radius:9px;padding:12px 16px;text-align:center;text-decoration:none;cursor:pointer;background:#087c40;color:#fff;margin-top:12px}
 .secondary{background:white;color:var(--blue);border:1px solid #b8cbe5}
 .check{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:21px 0 0}
@@ -40,7 +41,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <body>
 <main>
 <header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>新卒採用</p></div></header>
-<div class="notice" id="testNotice"><strong>動作確認専用</strong><br>実在する学生の情報は入力しないでください。入力内容は外部へ送信・保存されません。</div>
+<div class="notice" id="testNotice"><strong>保存テスト v2</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
 <section class="card" aria-labelledby="connectionTitle">
 <h1 id="connectionTitle">採用エントリー</h1>
 <p id="status" class="status" role="status" aria-live="polite">LINEとの接続を確認しています…</p>
@@ -55,9 +56,9 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 </section>
 <section class="card" id="formCard" hidden>
 <h2>学生情報の入力</h2>
-<p class="small">まずはテスト情報で操作をお試しください。</p>
+<p class="small">今回は「サンプル情報を入力」ボタンの内容でのみ登録できます。</p>
 <button type="button" id="sample" class="secondary">サンプル情報を入力</button>
-<form id="entry" autocomplete="off">
+<form id="entry" method="post" autocomplete="off">
 <label class="field">卒業予定年<span class="req">必須</span><select name="year" required><option value="">選択してください</option><option>2027年卒</option><option>2028年卒</option><option>2029年卒</option><option>その他</option></select></label>
 <label class="field">氏名<span class="req">必須</span><input name="name" required maxlength="80" placeholder="例：テスト 太郎"></label>
 <label class="field">フリガナ<span class="req">必須</span><input name="kana" required maxlength="100" placeholder="例：テスト タロウ"></label>
@@ -65,33 +66,31 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <label class="field">学部・学科<span class="opt">任意</span><input name="department" maxlength="120" placeholder="例：経済学部"></label>
 <label class="field">メールアドレス<span class="req">必須</span><input name="email" required type="email" inputmode="email" maxlength="254" placeholder="test@example.com"></label>
 <label class="field">携帯電話番号<span class="req">必須</span><input name="phone" required type="tel" inputmode="tel" pattern="[0-9－ー\- ]{10,14}" maxlength="14" placeholder="例：090-0000-0000"></label>
-<label class="check"><input name="testAgreement" type="checkbox" required><span>テスト用の架空情報であり、実際の応募にはならないことを確認しました。</span></label>
+<label class="check"><input name="testAgreement" type="checkbox" required><span>架空の学生情報であり、私自身のLINEユーザーID・表示名をテスト用シートに保存することに同意します。実際の応募にはなりません。</span></label>
 <button type="submit">入力内容を確認する</button>
 </form>
 </section>
 <section id="confirm" class="card" hidden>
 <h2>入力内容の確認</h2>
-<p class="small">この内容はどこにも送信されません。</p>
+<p class="small">登録ボタンを押すと、以下の架空情報とLINE認証情報をGASへ送信します。</p>
 <dl id="summary"></dl>
-<button type="button" id="finish">テストを完了する（保存なし）</button>
+<button type="button" id="finish">スプレッドシートにテスト登録する</button>
+<p id="sendStatus" class="small" role="status" aria-live="polite" hidden></p>
 <button type="button" class="secondary" id="back">入力内容を修正する</button>
 </section>
-<section id="complete" class="card" hidden>
-<h2 class="good">入力テスト完了</h2>
-<p>LINEログインから学生情報の入力・確認まで進めました。</p>
-<p class="small">今回はデータ保存・説明会予約・LINEメッセージ送信は行っていません。</p>
-<button type="button" class="secondary" id="again">もう一度試す</button>
-<button type="button" id="close" hidden>LINEに戻る</button>
-</section>
-<footer>株式会社NST 採用本部 ｜ 開発テスト</footer>
+
+<footer>株式会社NST 採用本部 ｜ 開発テスト v2</footer>
 </main>
 <script>
 'use strict';
 const LIFF_ID='2013424783-v3XMvBoJ';
+const GAS_ENDPOINT='https://script.google.com/macros/s/AKfycbzZr18ZPwME8oZ1Py09rJw-HBrDQChvCEb7Riq8Krgyo_kjicBQRr9G5_moK3rXGTeN/exec';
+const SAMPLE=Object.freeze({year:'2027年卒',name:'テスト 太郎',kana:'テスト タロウ',school:'サンプル大学',department:'経済学部',email:'test@example.com',phone:'090-0000-0000'});
+let pendingPost=null;
 const $=id=>document.getElementById(id);
 const form=$('entry');
 const fields={year:'卒業予定年',name:'氏名',kana:'フリガナ',school:'大学・学校名',department:'学部・学科',email:'メールアドレス',phone:'携帯電話番号'};
-function show(id){for(const key of ['formCard','confirm','complete']) $(key).hidden=key!==id;}
+function show(id){for(const key of ['formCard','confirm']) $(key).hidden=key!==id;}
 async function checkFriend(){
   $('checkFriend').disabled=true;
   $('addFriend').hidden=true;
@@ -121,7 +120,6 @@ async function main(){
       $('greeting').hidden=false;
     }catch(e){$('greeting').textContent='プロフィール名は取得できませんでした。';$('greeting').hidden=false;}
     $('friendBox').hidden=false;
-    $('close').hidden=!liff.isInClient();
     show('formCard');
     await checkFriend();
   }catch(e){
@@ -134,8 +132,7 @@ $('login').addEventListener('click',()=>{try{liff.login();}catch(e){$('status').
 $('retry').addEventListener('click',()=>location.reload());
 $('checkFriend').addEventListener('click',checkFriend);
 $('sample').addEventListener('click',()=>{
-  const sample={year:'2027年卒',name:'テスト 太郎',kana:'テスト タロウ',school:'サンプル大学',department:'経済学部',email:'test@example.com',phone:'090-0000-0000'};
-  for(const [key,value] of Object.entries(sample)) form.elements[key].value=value;
+  for(const [key,value] of Object.entries(SAMPLE)) form.elements[key].value=value;
   form.elements.testAgreement.checked=false;
 });
 form.addEventListener('submit',e=>{
@@ -148,12 +145,59 @@ form.addEventListener('submit',e=>{
     dt.textContent=label;dd.textContent=String(data.get(key)||'未入力');
     summary.append(dt,dd);
   }
-  show('confirm');$('confirm').scrollIntoView({block:'start'});
+  $('sendStatus').hidden=true;show('confirm');$('confirm').scrollIntoView({block:'start'});
 });
 $('back').addEventListener('click',()=>{show('formCard');$('formCard').scrollIntoView({block:'start'});});
-$('finish').addEventListener('click',()=>{form.reset();$('summary').replaceChildren();show('complete');$('complete').scrollIntoView({block:'start'});});
-$('again').addEventListener('click',()=>{form.reset();show('formCard');$('formCard').scrollIntoView({block:'start'});});
-$('close').addEventListener('click',()=>{if(liff.isInClient())liff.closeWindow();});
+function sendMessage(text,isError=false){
+  const el=$('sendStatus');
+  el.hidden=false;el.textContent=text;el.className=isError?'small bad':'small';
+}
+function resetSend(){
+  if(pendingPost){pendingPost.remove();pendingPost=null;}
+  $('finish').disabled=false;
+  $('back').disabled=false;
+  $('finish').textContent='スプレッドシートにテスト登録する';
+}
+$('finish').addEventListener('click',()=>{
+  if(pendingPost)return;
+  try{
+    const data=new FormData(form);
+    if(!form.elements.testAgreement.checked){
+      sendMessage('入力画面に戻って確認欄にチェックしてください。',true);return;
+    }
+    if(Object.keys(SAMPLE).some(key=>data.get(key)!==SAMPLE[key])){
+      sendMessage('今回は指定された架空のサンプル情報のみ登録可能です。入力画面でサンプル情報を再入力してください。',true);return;
+    }
+    if(!liff.isLoggedIn())throw new Error('registration unavailable');
+    const idToken=liff.getIDToken();
+    if(!idToken){
+      sendMessage('LINE認証情報を取得できません。LINEから開き直してください。',true);return;
+    }
+    // GASの応答を直接表示。CORSに依存せず、トークンをURLには含めない。
+    const post=document.createElement('form');
+    post.method='POST';post.action=GAS_ENDPOINT;post.target='_self';post.hidden=true;
+    post.enctype='application/x-www-form-urlencoded';
+    for(const [name,value] of Object.entries({...SAMPLE,idToken})){
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;post.appendChild(input);
+    }
+    pendingPost=post;
+    $('finish').disabled=true;$('back').disabled=true;
+    $('finish').textContent='テスト登録中…';
+    sendMessage('GASへ送信します。応答画面が表示されるまでお待ちください。');
+    document.body.appendChild(post);
+    post.submit();
+  }catch(e){
+    resetSend();
+    sendMessage('送信を開始できませんでした。LINEから開き直してお試しください。',true);
+  }
+});
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    resetSend();
+    sendMessage('登録結果はGASの応答とスプレッドシートで確認してください。再送しても同じLINE IDは重複登録されません。');
+  }
+});
 main();
 </script>
 </body>
