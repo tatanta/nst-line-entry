@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>NST採用エントリー | 予約テスト v6</title>
+<title>NST採用エントリー | 予約テスト v8</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--blue:#1e51a2;--orange:#f39801;--ink:#172d43;--muted:#64748b;--green:#087c40;--line:#dde5ee;--bg:#f3f6fa}
@@ -41,7 +41,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <body>
 <main>
 <header><div class="brand">NST</div><div><strong>株式会社NST 採用本部</strong><p>NST Recruiting</p></div></header>
-<div class="notice" id="testNotice"><strong>予約テスト v6</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
+<div class="notice" id="testNotice"><strong>予約テスト v8</strong><br>実在する学生の情報は入力しないでください。架空のサンプル情報とご自身のLINEユーザーID・表示名を非公開のテスト用Googleスプレッドシートに登録します。</div>
 <section class="card" aria-labelledby="connectionTitle">
 <h1 id="connectionTitle">採用エントリー</h1>
 <p id="status" class="status" role="status" aria-live="polite">LINEとの接続を確認しています…</p>
@@ -53,6 +53,16 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <a id="addFriend" class="btn" href="https://line.me/R/ti/p/%40854wwdjw" target="_blank" rel="noopener noreferrer" hidden>NST Recruitingを友だち追加</a>
 <button id="checkFriend" class="secondary" type="button">登録状況を再確認</button>
 </div>
+<button id="manage" type="button" class="secondary" hidden>予約確認・変更・キャンセル</button>
+<p id="manageStatus" class="small" role="status" hidden></p>
+</section>
+<section class="card" id="manageConfirm" hidden>
+<h2 id="manageTitle">予約操作の確認</h2>
+<p id="manageLabel"></p>
+<p class="small">テスト予約の操作です。実際の説明会には影響しません。</p>
+<label class="check"><input id="manageAgree" type="checkbox"><span>内容を確認し、この操作を実行することに同意します。</span></label>
+<button type="button" id="manageCommit" disabled>確定する</button>
+<button type="button" class="secondary" id="manageBack">ホームへ戻る</button>
 </section>
 <section class="card" id="formCard" hidden>
 <h2>学生情報の入力</h2>
@@ -85,7 +95,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 <button type="button" class="secondary" id="back">入力内容を修正する</button>
 </section>
 
-<footer>株式会社NST 採用本部 ｜ 開発テスト v6</footer>
+<footer>株式会社NST 採用本部 ｜ 開発テスト v8</footer>
 </main>
 <script>
 'use strict';
@@ -98,7 +108,7 @@ const availableIds=new Set();
 const $=id=>document.getElementById(id);
 const form=$('entry');
 const fields={year:'卒業予定年',name:'氏名',kana:'フリガナ',school:'大学・学校名',department:'学部・学科',email:'メールアドレス',phone:'携帯電話番号'};
-function show(id){for(const key of ['formCard','confirm']) $(key).hidden=key!==id;}
+function show(id){for(const key of ['formCard','confirm','manageConfirm']) $(key).hidden=key!==id;}
 async function checkFriend(){
   $('checkFriend').disabled=true;
   $('addFriend').hidden=true;
@@ -128,7 +138,14 @@ async function main(){
       $('greeting').hidden=false;
     }catch(e){$('greeting').textContent='プロフィール名は取得できませんでした。';$('greeting').hidden=false;}
     $('friendBox').hidden=false;
-    show('formCard');
+    $('manage').hidden=false;
+    const route=manageRoute();
+    if(route){
+      $('manageTitle').textContent={change:'日程変更の確認',cancel:'キャンセルの確認',book:'再予約の確認'}[route.op];
+      $('manageLabel').textContent=(route.op==='cancel'?'取り消す日時：':'新しい予約日時：')+route.label;
+      $('manageCommit').textContent={change:'日程変更を確定する',cancel:'キャンセルを確定する',book:'再予約を確定する'}[route.op];
+      show('manageConfirm');
+    }else show('formCard');
     await checkFriend();
   }catch(e){
     $('status').textContent='LINEとの接続ができませんでした。再読み込みしてください。';
@@ -198,10 +215,47 @@ function sendMessage(text,isError=false){
   const el=$('sendStatus');
   el.hidden=false;el.textContent=text;el.className=isError?'small bad':'small';
 }
+// LIFF経由の遷移パラメータには公開日程表示と短期操作チケットのみ。本人認証はPOST時に再実行。
+function manageRoute(){
+  const q=new URLSearchParams(location.search);
+  let op=q.get('mg'),ticket=q.get('mt'),label=q.get('ml');
+  if(!op&&q.get('liff.state')){
+    const state=q.get('liff.state'),idx=state.indexOf('?');
+    const nested=new URLSearchParams(idx>=0?state.slice(idx+1):state.replace(/^\?/,''));
+    op=nested.get('mg');ticket=nested.get('mt');label=nested.get('ml');
+  }
+  if(!['change','cancel','book'].includes(op)||!/^[a-f0-9-]{72}$/i.test(ticket||'')||!label||label.length>150)return null;
+  return {op,ticket,label};
+}
+function postManage(data){
+  if(pendingPost)return;
+  const status=$('manageStatus');
+  status.hidden=false;status.textContent='予約情報を確認しています…';
+  try{
+    if(!liff.isLoggedIn())throw Error('login');
+    const idToken=liff.getIDToken();if(!idToken)throw Error('token');
+    const post=document.createElement('form');post.method='POST';post.action=GAS_ENDPOINT;post.target='_self';post.hidden=true;
+    Object.entries({...data,idToken}).forEach(([name,value])=>{
+      const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;post.appendChild(input);
+    });
+    pendingPost=post;$('manage').disabled=true;$('manageCommit').disabled=true;document.body.appendChild(post);post.submit();
+  }catch(e){
+    resetSend();status.textContent='送信を開始できませんでした。LINEから開き直してください。';
+  }
+}
+$('manage').addEventListener('click',()=>postManage({action:'manageView'}));
+$('manageAgree').addEventListener('change',()=>{$('manageCommit').disabled=!$('manageAgree').checked;});
+$('manageBack').addEventListener('click',()=>{show('formCard');$('manageAgree').checked=false;$('manageCommit').disabled=true;});
+$('manageCommit').addEventListener('click',()=>{
+  const r=manageRoute();
+  if(!r||!$('manageAgree').checked)return;
+  postManage({action:'manageCommit',operation:r.op,ticket:r.ticket,label:r.label,confirm:'yes'});
+});
 function resetSend(){
   if(pendingPost){pendingPost.remove();pendingPost=null;}
   $('finish').disabled=!$('dateId').value;
   $('back').disabled=false;
+  $('manage').disabled=false;$('manageCommit').disabled=!$('manageAgree').checked;
   $('finish').textContent='テスト登録・予約する';
 }
 $('finish').addEventListener('click',()=>{
